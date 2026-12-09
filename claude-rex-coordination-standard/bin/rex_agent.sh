@@ -66,7 +66,7 @@ case "$ACTION" in
       || die "rex run failed"
     wait_for 90 "" idle blocked error done; RC=$?
     [ $RC -eq 4 ] && die "the block $AGENT closed"
-    [ $RC -eq 3 ] && { echo "timeout $REC"; exit 3; }
+    [ $RC -eq 3 ] && { echo "timeout after 90 s $REC"; exit 3; }
     finish ;;
   get)
     REC=$(record); [ -n "$REC" ] || die "no block $AGENT in the session $SESSION"
@@ -77,7 +77,7 @@ case "$ACTION" in
     [ $# -gt 0 ] || set -- done idle blocked error
     wait_for "$LIMIT" "" "$@"; RC=$?
     [ $RC -eq 4 ] && die "no block $AGENT in the session $SESSION"
-    [ $RC -eq 3 ] && { echo "timeout $REC"; exit 3; }
+    [ $RC -eq 3 ] && { echo "timeout after $LIMIT s $REC"; exit 3; }
     echo "$REC" ;;
   prompt)
     [ $# -eq 2 ] || die "usage: rex_agent.sh prompt <session> <agent> <timeout seconds> <one-line text>"
@@ -101,7 +101,7 @@ case "$ACTION" in
     [ $RC -eq 3 ] && { echo "agent_prompt_stalled $REC"; exit 5; }
     wait_for "$LIMIT" "$PREV" done idle blocked error; RC=$?
     [ $RC -eq 4 ] && die "the block $AGENT closed"
-    [ $RC -eq 3 ] && { echo "timeout $REC"; exit 3; }
+    [ $RC -eq 3 ] && { echo "timeout after $LIMIT s $REC"; exit 3; }
     finish ;;
   *) die "unknown action $ACTION" ;;
 esac
