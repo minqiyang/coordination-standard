@@ -1,6 +1,6 @@
 # Rex Coordination Standard
 
-**Version `0.3.0`**
+**Version `0.3.1`**
 
 This is a skeleton for running several AI coding agents on one project under a single coordinator. Producers write code in Tabs of the [Rex](https://rex.superlogical.com) terminal, and you choose the agent CLI and model for every role. During development, there is no gate, so a producer edits and tests in its own worktree as freely as it needs. Checks begin only when code is first put to real use, at which point QA tests one frozen commit and the coordinator decides whether a fresh read-only reviewer should check it too. The coordinator asks you only when the work is done, when it is stuck, or when only you can answer.
 
@@ -81,7 +81,7 @@ Open the Rex app first so that the Rex server is running. Update your coordinato
 ```text
 Read <dir>/coordinator.md, <dir>/model_bindings.json, and <dir>/bin/rex_agent.sh
 as the coordinator policy, within the owner's authorization and project rules.
-Declared version: 0.3.0.
+Declared version: 0.3.1.
 Do not load coordination-standard/ or archive/. Follow the card.
 ```
 

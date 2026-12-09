@@ -1,6 +1,6 @@
 # Coordination Standard
 
-The live policy in this repository is the Rex Coordinator Card 0.3.0 in [`claude-rex-coordination-standard/`](claude-rex-coordination-standard/). A separate, longer policy with lanes and review seats, the Herdr Coordinator Card 0.12.4, lives in [`claude-herdr-coordination-standard/`](claude-herdr-coordination-standard/).
+The live policy in this repository is the Rex Coordinator Card 0.3.1 in [`claude-rex-coordination-standard/`](claude-rex-coordination-standard/). A separate, longer policy with lanes and review seats, the Herdr Coordinator Card 0.12.4, lives in [`claude-herdr-coordination-standard/`](claude-herdr-coordination-standard/).
 
 This repository defines a skeleton for running several AI coding agents on one project under a single coordinator. While code is still under development, producers edit and test as freely as they need without a gate on every change. Once code is first put to real use, QA checks one frozen commit and the coordinator decides whether a fresh read-only reviewer needs to inspect it too, so reported results come only from code that passed that check.
 

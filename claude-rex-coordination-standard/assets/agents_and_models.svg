@@ -93,7 +93,7 @@
 <text x="372" y="129" class="t">Reviewer</text>
 <rect x="548" y="108" width="104" height="32" rx="16" class="pill"/>
 <text x="600" y="129" text-anchor="middle" class="t">model 2</text>
-<text x="748" y="129" class="e">medium</text>
+<text x="748" y="129" class="e">medium – high</text>
 <path d="M600,140 V164" class="dash"/>
 <text x="372" y="185" class="t">Fallback</text>
 <rect x="548" y="164" width="104" height="32" rx="16" class="pill-dash"/>
