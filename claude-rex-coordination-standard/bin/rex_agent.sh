@@ -30,8 +30,6 @@ rex whoami >/dev/null 2>&1 || die "no Rex server is running. Open the Rex app, t
 
 record() { rex block call -s "$SESSION" -b "$AGENT" program_status 2>/dev/null | jq -c '.records[0] // {state:"none"} | {state, kind, msg, updated_at}'; }
 field() { printf '%s' "$1" | jq -r ".$2 // empty"; }
-# wait_for <timeout seconds> <previous updated_at, or ""> <state>...
-# Returns when the agent reports a listed state in a record that is newer than the previous one.
 wait_for() {
   local limit="$1" prev="$2" end rec state; shift 2
   end=$(( $(date +%s) + limit ))
@@ -45,7 +43,7 @@ wait_for() {
     sleep 2
   done
 }
-finish() {   # print the record, and exit with the code of its state
+finish() {
   echo "$REC"
   case "$(field "$REC" state)" in blocked) exit 2 ;; error) exit 6 ;; *) exit 0 ;; esac
 }
