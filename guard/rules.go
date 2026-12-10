@@ -45,7 +45,6 @@ type checker struct {
 	coordDone bool
 }
 
-// Check decides on one Bash command. cwd is the hook input cwd.
 func Check(command, cwd string, getenv func(string) string) *Decision {
 	home := getenv("HOME")
 	if home == "" {
@@ -56,11 +55,9 @@ func Check(command, cwd string, getenv func(string) string) *Decision {
 	if d == nil || d.seat || c.inScope() {
 		return d
 	}
-	return nil // not coordination work: the guard stays out of the way
+	return nil
 }
 
-// inScope reports whether the hook cwd is coordination work: COORD_DIR is
-// set, or a coord folder is found from the cwd.
 func (c *checker) inScope() bool {
 	if c.getenv("COORD_DIR") != "" {
 		return true
@@ -90,12 +87,11 @@ func (c *checker) checkScript(src string, depth int) *Decision {
 	return d
 }
 
-// word is one shell word after static resolution.
 type word struct {
 	s         string // value, valid only when lit is true
 	lit       bool   // no parameter, command, arithmetic or process expansion
 	splitSafe bool   // every expansion sits inside double quotes
-	src       string // source text
+	src       string
 }
 
 func (c *checker) resolve(w *syntax.Word) word {
@@ -132,7 +128,6 @@ func nonLiteral(w word, what string) *Decision {
 	return deny("%s is not a literal word: %s. Write the command with literal values (no variables or command substitution) so the guard can check it.", what, w.src)
 }
 
-// isAssign reports whether w looks like NAME=VALUE.
 var (
 	assignRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 	ghName   = regexp.MustCompile(`(^|/)gh"?$`)
@@ -166,7 +161,7 @@ func (c *checker) checkCall(args []*syntax.Word, depth int) *Decision {
 		case "timeout", "gtimeout":
 			rest = skipOpts(c, rest, map[string]bool{"-s": true, "-k": true})
 			if len(rest) > 0 {
-				rest = rest[1:] // duration
+				rest = rest[1:]
 			}
 			args = rest
 		case "env":
@@ -190,7 +185,6 @@ func (c *checker) checkCall(args []*syntax.Word, depth int) *Decision {
 	return nil
 }
 
-// skipOpts drops leading options. Options in withVal take the next word.
 func skipOpts(c *checker, ws []*syntax.Word, withVal map[string]bool) []*syntax.Word {
 	for len(ws) > 0 {
 		w := c.resolve(ws[0])
@@ -235,14 +229,13 @@ func (c *checker) skipEnv(ws []*syntax.Word, depth int) ([]*syntax.Word, *Decisi
 	return ws, nil
 }
 
-// checkShellC handles `sh -c SCRIPT` and friends by parsing SCRIPT.
 func (c *checker) checkShellC(ws []*syntax.Word, depth int) *Decision {
 	hasC := false
 	for i := 0; i < len(ws); i++ {
 		w := c.resolve(ws[i])
 		if !hasC {
 			if !w.lit || !strings.HasPrefix(w.s, "-") && !strings.HasPrefix(w.s, "+") {
-				return nil // a script file, not -c
+				return nil
 			}
 			if w.s == "-o" || w.s == "+o" {
 				i++
@@ -292,22 +285,17 @@ func (c *checker) nested(src string, depth int) *Decision {
 	return c.checkScript(src, depth+1)
 }
 
-// ---------- shared option scanning ----------
-
 type opt struct {
-	name  string // "-s" or "--sandbox"
+	name  string
 	val   word
 	level int
 }
 
 type scan struct {
 	opts []opt
-	pos  []word // positional words
+	pos  []word
 }
 
-// scanArgs reads clap or cobra style options. matters(name) tells whether a
-// non-literal value of that option must be denied. A free value may be
-// non-literal only inside double quotes. A bare non-literal word is denied.
 func (c *checker) scanArgs(ws []*syntax.Word, level int, withVal, matters func(string) bool, stopAtPos bool) (scan, int, *Decision) {
 	var s scan
 	i := 0
@@ -340,7 +328,6 @@ func (c *checker) scanArgs(ws []*syntax.Word, level int, withVal, matters func(s
 				if withVal(name) {
 					val, hasVal = strings.TrimPrefix(w.s[2:], "="), true
 				} else {
-					// cluster of boolean short flags, such as -sd
 					for _, ch := range w.s[1:] {
 						n := "-" + string(ch)
 						if withVal(n) {
@@ -373,8 +360,6 @@ func (c *checker) scanArgs(ws []*syntax.Word, level int, withVal, matters func(s
 	return s, i, nil
 }
 
-// ---------- R1 and R3: codex ----------
-
 var codexVal = map[string]bool{
 	"-c": true, "--config": true, "--enable": true, "--disable": true,
 	"--remote": true, "--remote-auth-token-env": true, "-i": true, "--image": true,
@@ -385,7 +370,6 @@ var codexVal = map[string]bool{
 	"-o": true, "--output-last-message": true, "--base": true, "--commit": true, "--title": true,
 }
 
-// codexFree lists options whose value no rule reads.
 var codexFree = map[string]bool{
 	"-o": true, "--output-last-message": true, "-m": true, "--model": true,
 	"--output-schema": true, "-i": true, "--image": true, "--title": true,
@@ -407,7 +391,7 @@ func (c *checker) checkCodex(ws []*syntax.Word) *Decision {
 		return d
 	}
 	if i >= len(ws) {
-		return nil // no subcommand: interactive codex, --version, --help
+		return nil
 	}
 	sub := c.resolve(ws[i])
 	if sub.s != "exec" && sub.s != "e" {
@@ -499,9 +483,6 @@ func tomlString(v string) string {
 	return v
 }
 
-// checkSeatQA is R3: a -C path under <X>.coord/wt/ is a seat worktree. It must
-// be clean, detached, and have passing QA in <X>.coord. Other -C paths are not
-// seats, so R3 does not apply to them.
 func (c *checker) checkSeatQA(wt string) *Decision {
 	if !filepath.IsAbs(wt) {
 		wt = filepath.Join(c.cwd, wt)
@@ -517,7 +498,6 @@ func (c *checker) checkSeatQA(wt string) *Decision {
 	return nil
 }
 
-// seatCoord returns <X>.coord when p is inside <X>.coord/wt/<name>, else "".
 func seatCoord(p string) string {
 	if r, err := filepath.EvalSymlinks(p); err == nil {
 		p = r
@@ -556,7 +536,6 @@ func (c *checker) seatChecks(wt, coord string) *Decision {
 	return nil
 }
 
-// qaPassed checks <coord>/*/qa/<sha7>-*.log, skipping <sha7>-ev-*.log.
 func qaPassed(coord, sha, what string) *Decision {
 	sha7 := sha[:7]
 	logs, _ := filepath.Glob(filepath.Join(coord, "*", "qa", sha7+"-*.log"))
@@ -604,8 +583,6 @@ func lastLine(p string) (string, error) {
 	}
 	return "", nil
 }
-
-// ---------- R2: gh pr merge ----------
 
 var ghVal = map[string]bool{
 	"-R": true, "--repo": true, "-t": true, "--subject": true, "-b": true, "--body": true,
@@ -704,8 +681,6 @@ func (c *checker) checkGh(ws []*syntax.Word) *Decision {
 	return last
 }
 
-// findAccept scans <coord>/*/decisions.md for "ACCEPT <sha>" (plain) and
-// "ACCEPT <sha> from <A>" lines.
 func findAccept(coord, sha string) (plain bool, froms []string) {
 	files, _ := filepath.Glob(filepath.Join(coord, "*", "decisions.md"))
 	for _, p := range files {
@@ -784,7 +759,6 @@ func (c *checker) checkUpdateMerge(coord, h, a string) *Decision {
 	return qaPassed(coord, h, "the merge of "+h[:7])
 }
 
-// repoDir finds a git directory for local object checks.
 func (c *checker) repoDir(coord string) string {
 	if _, err := git(c.cwd, "rev-parse", "--git-dir"); err == nil {
 		return c.cwd
@@ -797,8 +771,6 @@ func (c *checker) repoDir(coord string) string {
 	}
 	return ""
 }
-
-// ---------- coord and git ----------
 
 func (c *checker) coordDir() (string, *Decision) {
 	if !c.coordDone {

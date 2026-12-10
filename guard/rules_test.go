@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// ---------- fixtures ----------
-
 type fx struct {
 	t                       *testing.T
 	root, repo, coord, task string
@@ -125,8 +123,6 @@ const pass = "command: make test\nok\nexit status: 0\n"
 
 func qaPass(f *fx) { f.qa("unit", pass) }
 
-// ---------- R1 ----------
-
 func TestR1CodexSandbox(t *testing.T) {
 	run(t, []tcase{
 		{name: "version", cmd: "codex --version"},
@@ -171,8 +167,6 @@ func TestR1CodexSandbox(t *testing.T) {
 		{name: "parse error without codex", cmd: `echo 'unterminated`},
 	})
 }
-
-// ---------- R2 ----------
 
 var testSHA = strings.Repeat("ab", 20)
 
@@ -225,8 +219,6 @@ func TestR2Merge(t *testing.T) {
 	})
 }
 
-// updateFx builds base X, accepted A on a branch, base head B on main, and
-// H = merge of B into A. mode "clean", "extra" or "conflict".
 func updateFx(t *testing.T, f *fx, mode string) (h, a string) {
 	t.Helper()
 	gitT(t, f.repo, "checkout", "-q", "-b", "feat")
@@ -308,8 +300,6 @@ func TestR2UpdateMerge(t *testing.T) {
 	}
 }
 
-// ---------- R3 ----------
-
 const seat = `timeout 3600 codex exec -m gpt-6.1-sol -c 'model_reasoning_effort="xhigh"' -s read-only -C {wt} -o {coord}/task1/review-task1-1/1/report.md - < card.md`
 
 func TestR3SeatQA(t *testing.T) {
@@ -357,10 +347,6 @@ func TestR3SeatQA(t *testing.T) {
 	})
 }
 
-// ---------- scope ----------
-
-// Outside coordination work (no COORD_DIR, no coord folder from the cwd) the
-// guard allows everything except R3 on a <coord>/wt/ path.
 func TestScopeOutsideCoordination(t *testing.T) {
 	out := func(f *fx) { f.cwd = f.root }
 	run(t, []tcase{
@@ -382,8 +368,6 @@ func TestScopeOutsideCoordination(t *testing.T) {
 			deny: "-s read-only", cmd: "codex exec -o r.md -"},
 	})
 }
-
-// ---------- hook protocol ----------
 
 func hookJSON(tool, cmd, cwd string) string {
 	b, _ := json.Marshal(map[string]any{
@@ -429,8 +413,6 @@ func TestHookProtocol(t *testing.T) {
 		t.Fatalf("want a warning for empty input, got %q", errb.String())
 	}
 }
-
-// ---------- qa wrapper ----------
 
 func TestQAWrapper(t *testing.T) {
 	f := newFx(t)

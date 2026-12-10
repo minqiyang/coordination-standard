@@ -1,5 +1,3 @@
-// Command coord-guard is a Claude Code PreToolUse hook for the coordination
-// standard. It is a guardrail, not a security boundary.
 package main
 
 import (
@@ -100,9 +98,6 @@ func runHook(stdin io.Reader, stdout, stderr io.Writer, getenv func(string) stri
 	return 0
 }
 
-// runQA implements `coord-guard qa <task-dir> <name> -- <cmd...>`. The words
-// after -- are joined with spaces and run as one sh -c script. It returns the
-// command's exit status, or 125 when it cannot start the QA run.
 func runQA(cwd string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fail := func(format string, a ...any) int {
 		fmt.Fprintf(stderr, "coord-guard qa: "+format+"\n", a...)
