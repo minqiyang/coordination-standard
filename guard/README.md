@@ -1,6 +1,6 @@
 # coord-guard
 
-coord-guard is a Claude Code PreToolUse hook for the Herdr coordinator card (`../claude-herdr-coordination-standard/coordinator.md`). Do not register it for a coordinator that follows the Rex card 0.2.0: that card requires no `decisions.md` and no QA logs with fixed names, so R2 and R3 would deny its merges and its reviewer launches. It checks Bash tool calls against three rules of the card and denies a call that breaks one. All other rules stay as text in the card.
+coord-guard is a Claude Code PreToolUse hook for the Herdr coordinator card (`../claude-herdr-coordination-standard/coordinator.md`). Do not register it for a coordinator that follows the Rex card: that card requires no `decisions.md` and no QA logs with fixed names, so R2 and R3 would deny its merges and its reviewer launches. It checks Bash tool calls against three rules of the card and denies a call that breaks one. All other rules stay as text in the card.
 
 ## Scope
 
