@@ -28,7 +28,7 @@ command -v jq >/dev/null || die "jq is not on PATH"
 ACTION="$1"; SESSION="$2"; AGENT="$3"; shift 3
 rex whoami >/dev/null 2>&1 || die "no Rex server is running. Open the Rex app, then try again. This script does not start a server."
 
-record() { rex block call -s "$SESSION" -b "$AGENT" program_status 2>/dev/null | jq -c '.records[0] // {state:"none"} | {state, kind, msg, updated_at}'; }
+record() { rex block call -s "$SESSION" -b "$AGENT" program_status 2>/dev/null | jq -c '.records[0] // {state:"none"} | {state, kind, msg, updated_at} | if (.state | IN("idle","working","done","blocked","error","none")) then . else .state = "idle" end'; }
 field() { printf '%s' "$1" | jq -r ".$2 // empty"; }
 wait_for() {
   local limit="$1" prev="$2" end rec state; shift 2
