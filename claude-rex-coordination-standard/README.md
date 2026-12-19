@@ -61,7 +61,7 @@ The coordinator never starts a Rex server itself, because a server started from 
 
 ## How `rex_agent.sh` reads agent status
 
-An agent CLI reports its status to the Rex terminal as `idle`, `working`, `blocked`, `done`, or `error`. A `blocked` record also gives the reason (`permission`, `question`, or `auth`) and one line of text, and `rex_agent.sh` reads this record every 2 seconds.
+An agent CLI reports its status to the Rex terminal as `idle`, `working`, `blocked`, `done`, or `error`. As the Rex API asks, `rex_agent.sh` reads any other state as `idle`. A `blocked` record also gives the reason (`permission`, `question`, or `auth`) and one line of text, and `rex_agent.sh` reads this record every 2 seconds.
 
 | Command | What it does |
 |---|---|
