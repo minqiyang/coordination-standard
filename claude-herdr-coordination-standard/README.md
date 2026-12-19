@@ -123,7 +123,7 @@ You watch only the coordinator. Workers start, report, and close often, and they
 - a `gh pr merge` that is not a squash bound to an SHA with an `ACCEPT` line in `decisions.md`;
 - a `codex exec` seat launch before every QA log of its SHA ends with `exit status: 0`, or from a dirty worktree.
 
-The guard checks only coordination work: a session that has `COORD_DIR` set, or whose working folder finds a coord folder. In all other work it allows every command, so it does not get in the way of normal tasks. The one exception is a seat launch with `-C` under `<coord>/wt/`, which R3 always checks.
+The guard checks only coordination work: a session that has `COORD_DIR` set, or whose working folder finds a coord folder. In all other work it allows every command, so it does not get in the way of normal tasks. The one exception is a `codex exec` call with `-C` under `<coord>/wt/`, which R1 and R3 always check.
 
 Judgment rules stay in `coordinator.md`. The card applies in full without the guard, also with another coordinator CLI. The guard is a guardrail, not a security boundary. See [`guard/README.md`](../guard/README.md) to build and register it.
 

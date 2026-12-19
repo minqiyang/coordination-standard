@@ -24,7 +24,7 @@ const denyTail = " If this is not coordination work, tell the owner; do not crea
 // Decision is the result of a check. A nil *Decision means allow.
 type Decision struct {
 	Reason string
-	seat   bool // R3 on a <coord>/wt/ path: applies outside coordination scope too
+	seat   bool // R1 or R3 on a <coord>/wt/ path: applies outside coordination scope too
 }
 
 func deny(format string, a ...any) *Decision {
@@ -423,22 +423,36 @@ func (c *checker) checkCodex(ws []*syntax.Word) *Decision {
 	}
 	all := append(append(top.opts, lvl1.opts...), lvl2.opts...)
 
-	var sOK, cOK bool
+	var sOK, cOK, onSeat bool
 	var cds []string
 	for _, o := range all {
 		switch o.name {
 		case "-h", "--help", "-V", "--version":
 			return nil
+		case "-C", "--cd":
+			cds = append(cds, o.val.s)
+			p := o.val.s
+			if !filepath.IsAbs(p) {
+				p = filepath.Join(c.cwd, p)
+			}
+			if seatCoord(p) != "" {
+				onSeat = true
+			}
 		}
+	}
+	r1 := func(format string, a ...any) *Decision {
+		d := deny(format, a...)
+		d.seat = onSeat
+		return d
 	}
 	for _, o := range all {
 		if why, bad := codexBad[o.name]; bad {
-			return deny("codex exec with %s %s. In coordination work codex exec runs read-only: remove it and use -s read-only (or -c sandbox_mode=\"read-only\" on resume).", o.name, why)
+			return r1("codex exec with %s %s. In coordination work codex exec runs read-only: remove it and use -s read-only (or -c sandbox_mode=\"read-only\" on resume).", o.name, why)
 		}
 		switch o.name {
 		case "-s", "--sandbox":
 			if o.val.s != "read-only" {
-				return deny("codex exec uses sandbox %q. Only read-only is allowed: use -s read-only.", o.val.s)
+				return r1("codex exec uses sandbox %q. Only read-only is allowed: use -s read-only.", o.val.s)
 			}
 			if o.level >= 1 {
 				sOK = true
@@ -449,22 +463,20 @@ func (c *checker) checkCodex(ws []*syntax.Word) *Decision {
 				continue
 			}
 			if tomlString(v) != "read-only" {
-				return deny("codex exec sets sandbox_mode to %s. Only read-only is allowed: use -c sandbox_mode=\"read-only\".", strings.TrimSpace(v))
+				return r1("codex exec sets sandbox_mode to %s. Only read-only is allowed: use -c sandbox_mode=\"read-only\".", strings.TrimSpace(v))
 			}
 			cOK = true
-		case "-C", "--cd":
-			cds = append(cds, o.val.s)
 		}
 	}
 	switch mode {
 	case "resume", "fork":
 		if !cOK {
-			return deny("codex exec %s has no sandbox override, so it falls back to the config default (it has run as danger-full-access). Add -c sandbox_mode=\"read-only\".", mode)
+			return r1("codex exec %s has no sandbox override, so it falls back to the config default (it has run as danger-full-access). Add -c sandbox_mode=\"read-only\".", mode)
 		}
 		return nil
 	default:
 		if !sOK {
-			return deny("a new codex exec session needs an explicit read-only sandbox. Add -s read-only after exec.")
+			return r1("a new codex exec session needs an explicit read-only sandbox. Add -s read-only after exec.")
 		}
 	}
 	for _, wt := range cds {
