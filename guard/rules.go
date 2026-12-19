@@ -159,7 +159,7 @@ func (c *checker) checkCall(args []*syntax.Word, depth int) *Decision {
 		case "nice":
 			args = skipOpts(c, rest, map[string]bool{"-n": true})
 		case "timeout", "gtimeout":
-			rest = skipOpts(c, rest, map[string]bool{"-s": true, "-k": true})
+			rest = skipOpts(c, rest, map[string]bool{"-s": true, "-k": true, "--signal": true, "--kill-after": true})
 			if len(rest) > 0 {
 				rest = rest[1:]
 			}
@@ -220,7 +220,7 @@ func (c *checker) skipEnv(ws []*syntax.Word, depth int) ([]*syntax.Word, *Decisi
 			return nil, c.checkJoined(ws, depth, "env -S", "")
 		case strings.HasPrefix(w.s, "--split-string="):
 			return nil, c.checkJoined(ws, depth, "env -S", strings.TrimPrefix(w.s, "--split-string="))
-		case w.s == "-u" || w.s == "-C" || w.s == "--unset" || w.s == "--chdir":
+		case w.s == "-u" || w.s == "-C" || w.s == "-P" || w.s == "--unset" || w.s == "--chdir":
 			if len(ws) > 0 {
 				ws = ws[1:]
 			}
@@ -237,7 +237,7 @@ func (c *checker) checkShellC(ws []*syntax.Word, depth int) *Decision {
 			if !w.lit || !strings.HasPrefix(w.s, "-") && !strings.HasPrefix(w.s, "+") {
 				return nil
 			}
-			if w.s == "-o" || w.s == "+o" {
+			if w.s == "-o" || w.s == "+o" || w.s == "-O" || w.s == "+O" {
 				i++
 				continue
 			}
