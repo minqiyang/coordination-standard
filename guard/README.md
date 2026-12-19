@@ -1,10 +1,10 @@
 # coord-guard
 
-coord-guard is a Claude Code PreToolUse hook for the Herdr coordinator card (`../claude-herdr-coordination-standard/coordinator.md`). Do not register it for a coordinator that follows the Rex card 0.2.0: that card requires no `decisions.md` and no QA logs with fixed names, so R2 and R3 would deny its merges and its reviewer launches. It checks Bash tool calls against three rules of the card and denies a call that breaks one. All other rules stay as text in the card.
+coord-guard is a Claude Code PreToolUse hook for the Herdr coordinator card (`../claude-herdr-coordination-standard/coordinator.md`). Do not register it for a coordinator that follows the Rex card: that card requires no `decisions.md` and no QA logs with fixed names, so R2 and R3 would deny its merges and its reviewer launches. It checks Bash tool calls against three rules of the card and denies a call that breaks one. All other rules stay as text in the card.
 
 ## Scope
 
-The guard checks only coordination work. A call is in scope when `COORD_DIR` is set, or when the guard finds `<coord>` from the hook cwd (see "Finding `<coord>`"). Out of scope, the guard allows every call, so it does not get in the way of normal tasks. The one exception is R3: a seat launch with `-C` under `<coord>/wt/` is always checked, because the path itself shows that it is coordination work.
+The guard checks only coordination work. A call is in scope when `COORD_DIR` is set, or when the guard finds `<coord>` from the hook cwd (see "Finding `<coord>`"). Out of scope, the guard allows every call, so it does not get in the way of normal tasks. The one exception is a `codex exec` call with `-C` under `<coord>/wt/`: R1 and R3 always check it, because the path itself shows that it is coordination work.
 
 Outside coordination, `codex exec` uses the sandbox in `~/.codex/config.toml`. Keep that default safe (for example `workspace-write`), because the guard does not check it there.
 

@@ -1,0 +1,44 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: guard
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: guard/go.mod
+          cache-dependency-path: guard/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
+  rex-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash -n claude-rex-coordination-standard/bin/rex_agent.sh
+      - run: command -v shellcheck || { sudo apt-get update && sudo apt-get install -y shellcheck; }
+      - run: shellcheck -e SC1010 claude-rex-coordination-standard/bin/rex_agent.sh
+
+  gate:
+    if: always()
+    needs: [guard, rex-agent]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: re-actors/alls-green@release/v1
+        with:
+          jobs: ${{ toJSON(needs) }}

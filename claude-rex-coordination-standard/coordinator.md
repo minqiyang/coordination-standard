@@ -1,4 +1,4 @@
-# Rex Coordinator Card 0.3.1
+# Rex Coordinator Card 0.3.2
 
 The policy for a coordinator agent is this card, `model_bindings.json`, and the script `bin/rex_agent.sh`. All three are in one folder, and `<std>` is that folder. Do not load the original `coordination-standard/` or `archive/`.
 
@@ -124,7 +124,7 @@ Use the Rex skill only for CLI syntax. Where it differs from this card, this car
 
 **Run a reviewer**
 
-A reviewer runs headless, with no Tab, as one background task. Its exit wakes you, and its final message is its report. End its card with: "You cannot write files. Your final message is your full report. If you need a command run, name it."
+A reviewer runs headless, with no Tab, as one background task, with its timeout at the maximum. `T` is your estimate plus at least 5 minutes, in seconds, at most 7,000. Its exit wakes you, and its final message is its report. End its card with: "You cannot write files. Your final message is your full report. If you need a command run, name it."
 
 - On the codex harness: `timeout <T> codex exec <model_arg> <effort_arg> <review_args> - < <card> > /dev/null 2> <log>`. `{worktree}` is the reviewer's detached worktree, and `{report}` is its report path. To ask the reviewer a question about its report, run `timeout <T> codex exec resume <session id> <model_arg> <effort_arg> <review_resume_args> "<question>" < /dev/null > /dev/null 2> <log>` as a background task from that worktree, with `{report}` set to a new file. The `session id:` line in the log names the session.
 - On the agy harness: from the reviewer's detached worktree, run `timeout <T> agy <model_arg> <review_args> -p "$(cat <card>)" > <report> 2> <log>`. The model id carries the effort, so this reviewer runs at that effort. To ask this reviewer a question, start a new reviewer with the question in its card.

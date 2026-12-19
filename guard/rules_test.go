@@ -152,6 +152,10 @@ func TestR1CodexSandbox(t *testing.T) {
 		{name: "danger-full-access", deny: "danger-full-access", cmd: "codex exec --sandbox danger-full-access -"},
 		{name: "bypass", deny: "--dangerously-bypass", cmd: "codex exec -s read-only --dangerously-bypass-approvals-and-sandbox -"},
 		{name: "full-auto", deny: "--full-auto", cmd: "codex exec --full-auto -"},
+		{name: "timeout --signal", deny: "--full-auto", cmd: "timeout --signal KILL 3600 codex exec --full-auto -o r.md -"},
+		{name: "timeout --kill-after", deny: "--full-auto", cmd: "timeout --kill-after 5 3600 codex exec --full-auto -o r.md -"},
+		{name: "env -P", deny: "--full-auto", cmd: "env -P /bin codex exec --full-auto -o r.md -"},
+		{name: "bash -O", deny: "--full-auto", cmd: "bash -O extglob -c 'codex exec --full-auto -o r.md -'"},
 		{name: "approve-for-me", deny: "--approve-for-me", cmd: "codex exec -s read-only --approve-for-me -"},
 		{name: "-c overrides -s", deny: "danger-full-access", cmd: `codex exec -s read-only -c sandbox_mode="danger-full-access" -`},
 		{name: "alias e", deny: "-s read-only", cmd: "codex e -o r -"},
@@ -366,6 +370,12 @@ func TestScopeOutsideCoordination(t *testing.T) {
 		}, cmd: "codex exec -o r.md -"},
 		{name: "COORD_DIR keeps scope", setup: func(f *fx) { out(f); f.env["COORD_DIR"] = f.coord },
 			deny: "-s read-only", cmd: "codex exec -o r.md -"},
+		{name: "full-auto seat", setup: out, deny: "--full-auto", cmd: "codex exec --full-auto -C {wt} -o r.md -"},
+		{name: "danger-full-access seat", setup: out, deny: "danger-full-access", cmd: "codex exec -s danger-full-access -C {wt} -o r.md -"},
+		{name: "sandbox_mode seat", setup: out, deny: "sandbox_mode", cmd: `codex exec -c sandbox_mode="workspace-write" -C {wt} -o r.md -`},
+		{name: "no sandbox seat", setup: out, deny: "-s read-only", cmd: "codex exec -C {wt} -o r.md -"},
+		{name: "resume on a seat no override", setup: out, deny: "falls back", cmd: "codex -C {wt} exec resume 019a q"},
+		{name: "-C outside wt stays out of scope", setup: out, cmd: "codex exec --full-auto -C {coord}/task1 -o r.md -"},
 	})
 }
 

@@ -1,6 +1,6 @@
 # Rex Coordination Standard
 
-**Version `0.3.1`**
+**Version `0.3.2`**
 
 This is a skeleton for running several AI coding agents on one project under a single coordinator. Producers write code in Tabs of the [Rex](https://rex.superlogical.com) terminal, and you choose the agent CLI and model for every role. During development, there is no gate, so a producer edits and tests in its own worktree as freely as it needs. Checks begin only when code is first put to real use, at which point QA tests one frozen commit and the coordinator decides whether a fresh read-only reviewer should check it too. The coordinator asks you only when the work is done, when it is stuck, or when only you can answer.
 
@@ -61,7 +61,7 @@ The coordinator never starts a Rex server itself, because a server started from 
 
 ## How `rex_agent.sh` reads agent status
 
-An agent CLI reports its status to the Rex terminal as `idle`, `working`, `blocked`, `done`, or `error`. A `blocked` record also gives the reason (`permission`, `question`, or `auth`) and one line of text, and `rex_agent.sh` reads this record every 2 seconds.
+An agent CLI reports its status to the Rex terminal as `idle`, `working`, `blocked`, `done`, or `error`. As the Rex API asks, `rex_agent.sh` reads any other state as `idle`. A `blocked` record also gives the reason (`permission`, `question`, or `auth`) and one line of text, and `rex_agent.sh` reads this record every 2 seconds.
 
 | Command | What it does |
 |---|---|
@@ -81,7 +81,7 @@ Open the Rex app first so that the Rex server is running. Update your coordinato
 ```text
 Read <dir>/coordinator.md, <dir>/model_bindings.json, and <dir>/bin/rex_agent.sh
 as the coordinator policy, within the owner's authorization and project rules.
-Declared version: 0.3.1.
+Declared version: 0.3.2.
 Do not load coordination-standard/ or archive/. Follow the card.
 ```
 
@@ -100,7 +100,7 @@ Each harness defines the flags that the card puts on the command line. `model_ar
 
 A producer needs a CLI that can commit inside a linked git worktree. Codex running under `-s workspace-write` cannot do this because a linked worktree's git metadata lives in the main repository.
 
-Workers run on the newest release of their CLI. Before the coordinator starts a producer or a reviewer, it runs that harness's `update_cmd` and waits for exit 0. An update replaces the CLI's files, so the coordinator skips it while another process of the same CLI runs, including the coordinator's own session. The worker then starts on the installed version. If the update fails twice, the coordinator does not start the worker on the old version: a reviewer moves to its fallback, and a producer goes to you. When an update installs a new version, the coordinator checks that every flag in the binding still appears in the CLI's `--help` before it starts the worker.
+Workers start on the newest release that can be installed without replacing a running CLI. Before the coordinator starts a producer or a reviewer, it runs that harness's `update_cmd` and waits for exit 0. An update replaces the CLI's files, so the coordinator skips it while another process of the same CLI runs, including the coordinator's own session. The worker then starts on the installed version. If the update fails twice, the coordinator does not start the worker on the old version: a reviewer moves to its fallback, and a producer goes to you. When an update installs a new version, the coordinator checks that every flag in the binding still appears in the CLI's `--help` before it starts the worker.
 
 The right `update_cmd` depends on how the CLI was installed. On a Homebrew install of Claude Code, `claude update` only prints the `brew` command and exits 0 without updating, so the binding calls `brew upgrade claude-code@latest` instead. By default, Homebrew refreshes its version data only once every 24 hours, so the binding also sets `HOMEBREW_AUTO_UPDATE_SECS=0` to make `brew` refresh before each upgrade.
 
